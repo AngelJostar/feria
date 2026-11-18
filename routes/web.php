@@ -1,0 +1,73 @@
+<?php
+
+use App\Http\Controllers\AccessController;
+use App\Http\Controllers\AdministrationController;
+use App\Http\Controllers\BusinessController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CustomerUsdtTransferController;
+use App\Http\Controllers\FeeQuoteController;
+use App\Http\Controllers\GasTreasuryController;
+use App\Http\Controllers\LabController;
+use App\Http\Controllers\MainnetTransferController;
+use App\Http\Controllers\MultiredController;
+use App\Http\Controllers\OperatingCostController;
+use App\Http\Controllers\OperationalSecurityController;
+use App\Http\Controllers\SecurityController;
+use App\Http\Controllers\TreasuryWalletController;
+use App\Http\Controllers\TestnetWalletController;
+use App\Http\Controllers\WalletController;
+use App\Http\Middleware\RequireAdministrator;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function (Request $request) {
+    return $request->user() ? redirect($request->user()->destination()) : app(AccessController::class)->index($request);
+})->name('home');
+Route::get('/acceso', [AccessController::class, 'index'])->name('login');
+Route::post('/api/auth', [AccessController::class, 'store'])->middleware('throttle:feria-access')->name('access.store');
+Route::view('/terminos', 'terms')->name('terms');
+Route::middleware('auth')->group(function () {
+    Route::view('/seguridad', 'security')->name('security');
+    Route::post('/seguridad', [SecurityController::class, 'update'])->middleware('throttle:feria-access')->name('security.update');
+    Route::get('/envios/ethereum', [CustomerUsdtTransferController::class, 'index'])->name('usdt-transfers');
+    Route::post('/envios/ethereum', [CustomerUsdtTransferController::class, 'store'])->middleware('throttle:10,1')->name('usdt-transfers.store');
+    Route::get('/cotizaciones', [FeeQuoteController::class, 'index'])->name('quotes');
+    Route::post('/cotizaciones', [FeeQuoteController::class, 'store'])->middleware('throttle:20,1')->name('quotes.store');
+    Route::get('/wallet', [WalletController::class, 'index'])->name('wallet');
+    Route::get('/mi-wallet/mainnet', [WalletController::class, 'index'])->name('wallet.mainnet');
+    Route::get('/mi-wallet', [TestnetWalletController::class, 'index'])->name('wallet.testnet');
+    Route::get('/api/customer/wallet', [WalletController::class, 'show'])->name('wallet.show');
+    Route::post('/api/customer/wallet', [WalletController::class, 'update'])->middleware('throttle:10,1')->name('wallet.update');
+    Route::get('/negocio', [BusinessController::class, 'index'])->name('business');
+    Route::get('/api/merchant', [BusinessController::class, 'show'])->name('business.show');
+    Route::post('/api/merchant', [BusinessController::class, 'store'])->middleware('throttle:30,1')->name('business.store');
+    Route::get('/pagar/{id}', [BusinessController::class, 'checkout'])->whereUuid('id')->name('checkout');
+    Route::middleware(RequireAdministrator::class)->group(function () {
+        Route::get('/administracion/multired', [MultiredController::class, 'index'])->name('admin.multired');
+        Route::get('/mainnet/pruebas', [MainnetTransferController::class, 'index'])->name('admin.mainnet-transfers');
+        Route::post('/mainnet/pruebas', [MainnetTransferController::class, 'store'])->middleware('throttle:10,1')->name('admin.mainnet-transfers.store');
+        Route::get('/administracion/reservas', [MainnetTransferController::class, 'reservations'])->name('admin.reservations');
+        Route::get('/administracion/tesoreria-comisiones', [GasTreasuryController::class, 'index'])->name('admin.gas-treasuries');
+        Route::post('/administracion/tesoreria-comisiones', [GasTreasuryController::class, 'store'])->middleware('throttle:10,1')->name('admin.gas-treasuries.store');
+        Route::get('/administracion/costos', [OperatingCostController::class, 'index'])->name('admin.costs');
+        Route::get('/api/admin/operating-costs', [OperatingCostController::class, 'show'])->name('costs.show');
+        Route::post('/api/admin/operating-costs', [OperatingCostController::class, 'store'])->middleware('throttle:60,1')->name('costs.store');
+        Route::get('/administracion/seguridad', [OperationalSecurityController::class, 'index'])->name('admin.operational-security');
+        Route::get('/api/admin/security', [OperationalSecurityController::class, 'show'])->name('operational-security.show');
+        Route::get('/administracion/negocios', [BusinessController::class, 'admin'])->name('admin.businesses');
+        Route::post('/administracion/negocios', [BusinessController::class, 'createManaged'])->middleware('throttle:10,1')->name('admin.business.create');
+        Route::post('/administracion/negocios/{account}/entrar', [BusinessController::class, 'enter'])->whereUuid('account')->middleware('throttle:10,1')->name('admin.business.enter');
+        Route::post('/administracion/circle/billetera', [TreasuryWalletController::class, 'store'])->middleware('throttle:10,1')->name('admin.circle.wallet');
+        Route::get('/administracion', [AdministrationController::class, 'index'])->name('admin');
+        Route::get('/mainnet', [AdministrationController::class, 'index'])->name('mainnet');
+        Route::post('/administracion/circle', [AdministrationController::class, 'configure'])->middleware('throttle:10,1')->name('admin.circle.configure');
+        Route::post('/administracion/circle/comprobar', [AdministrationController::class, 'check'])->middleware('throttle:10,1')->name('admin.circle.check');
+        Route::get('/administracion/usuarios', [AdministrationController::class, 'accounts'])->name('admin.accounts');
+        Route::get('/administracion/catalogo', [CatalogController::class, 'index'])->name('admin.catalog');
+        Route::get('/api/catalog', [CatalogController::class, 'show'])->name('catalog.show');
+        Route::post('/api/catalog', [CatalogController::class, 'store'])->middleware('throttle:60,1')->name('catalog.store');
+        Route::get('/administracion/laboratorio', [LabController::class, 'index'])->name('admin.lab');
+        Route::get('/api/lab', [LabController::class, 'show'])->name('lab.show');
+        Route::post('/api/lab', [LabController::class, 'store'])->middleware('throttle:60,1')->name('lab.store');
+    });
+});

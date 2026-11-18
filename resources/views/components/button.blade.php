@@ -1,0 +1,2 @@
+@props(['variant' => 'default', 'type' => 'button'])
+<button type="{{ $type }}" data-slot="button" {{ $attributes->class(['inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 h-9 px-4 py-2', 'bg-primary text-primary-foreground hover:bg-primary/90' => $variant === 'default', 'hover:bg-accent hover:text-accent-foreground' => $variant === 'ghost']) }}>{{ $slot }}</button>

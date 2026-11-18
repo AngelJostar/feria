@@ -1,0 +1,278 @@
+{
+  "assets": [
+    {
+      "id": "usdc",
+      "symbol": "USDC",
+      "name": "USD Coin"
+    },
+    {
+      "id": "usdt",
+      "symbol": "USDT",
+      "name": "Tether USD"
+    },
+    {
+      "id": "eth",
+      "symbol": "ETH",
+      "name": "Ether"
+    },
+    {
+      "id": "pol",
+      "symbol": "POL",
+      "name": "Polygon"
+    },
+    {
+      "id": "sol",
+      "symbol": "SOL",
+      "name": "Solana"
+    },
+    {
+      "id": "btc",
+      "symbol": "BTC",
+      "name": "Bitcoin"
+    },
+    {
+      "id": "trx",
+      "symbol": "TRX",
+      "name": "TRON"
+    }
+  ],
+  "networks": [
+    {
+      "id": "base-mainnet",
+      "name": "Base",
+      "family": "evm",
+      "environment": "mainnet",
+      "chain_ref": "eip155:8453",
+      "provider": "circle",
+      "provider_code": "BASE",
+      "gas_asset": "eth"
+    },
+    {
+      "id": "base-sepolia",
+      "name": "Base Sepolia",
+      "family": "evm",
+      "environment": "testnet",
+      "chain_ref": "eip155:84532",
+      "provider": "circle",
+      "provider_code": "BASE-SEPOLIA",
+      "gas_asset": "eth"
+    },
+    {
+      "id": "polygon-mainnet",
+      "name": "Polygon PoS",
+      "family": "evm",
+      "environment": "mainnet",
+      "chain_ref": "eip155:137",
+      "provider": "circle",
+      "provider_code": "MATIC",
+      "gas_asset": "pol"
+    },
+    {
+      "id": "arbitrum-mainnet",
+      "name": "Arbitrum One",
+      "family": "evm",
+      "environment": "mainnet",
+      "chain_ref": "eip155:42161",
+      "provider": "circle",
+      "provider_code": "ARB",
+      "gas_asset": "eth"
+    },
+    {
+      "id": "ethereum-mainnet",
+      "name": "Ethereum",
+      "family": "evm",
+      "environment": "mainnet",
+      "chain_ref": "eip155:1",
+      "provider": "circle",
+      "provider_code": "ETH",
+      "gas_asset": "eth"
+    },
+    {
+      "id": "solana-mainnet",
+      "name": "Solana",
+      "family": "solana",
+      "environment": "mainnet",
+      "chain_ref": "solana:mainnet-beta",
+      "provider": "circle",
+      "provider_code": "SOL",
+      "gas_asset": "sol"
+    },
+    {
+      "id": "bitcoin-mainnet",
+      "name": "Bitcoin Mainnet",
+      "family": "bitcoin",
+      "environment": "mainnet",
+      "chain_ref": "bitcoin:mainnet",
+      "provider": "unassigned",
+      "provider_code": "",
+      "gas_asset": "btc"
+    },
+    {
+      "id": "tron-mainnet",
+      "name": "Tron",
+      "family": "tron",
+      "environment": "mainnet",
+      "chain_ref": "tron:mainnet",
+      "provider": "unassigned",
+      "provider_code": "",
+      "gas_asset": "trx"
+    },
+    {
+      "id": "polygon-amoy",
+      "name": "Polygon Amoy",
+      "family": "evm",
+      "environment": "testnet",
+      "chain_ref": "eip155:80002",
+      "provider": "circle",
+      "provider_code": "MATIC-AMOY",
+      "gas_asset": "pol"
+    },
+    {
+      "id": "arbitrum-sepolia",
+      "name": "Arbitrum Sepolia",
+      "family": "evm",
+      "environment": "testnet",
+      "chain_ref": "eip155:421614",
+      "provider": "circle",
+      "provider_code": "ARB-SEPOLIA",
+      "gas_asset": "eth"
+    }
+  ],
+  "pairs": [
+    {
+      "id": "usdc-base-mainnet",
+      "asset_id": "usdc",
+      "network_id": "base-mainnet",
+      "identifier": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "decimals": 6,
+      "state": "enabled",
+      "notes": "USDC real en Base. Clientes: hasta 2,000 USDC por operación; piloto de tesorería: hasta 1 USDC. Requiere ETH para comisiones."
+    },
+    {
+      "id": "eth-base-mainnet",
+      "asset_id": "eth",
+      "network_id": "base-mainnet",
+      "identifier": "native",
+      "decimals": 18,
+      "state": "enabled",
+      "notes": "Recepción y consulta para pagar comisiones. El envío de ETH no está implementado."
+    },
+    {
+      "id": "usdc-base-sepolia",
+      "asset_id": "usdc",
+      "network_id": "base-sepolia",
+      "identifier": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+      "decimals": 6,
+      "state": "testing",
+      "notes": "Laboratorio Testnet existente; tokens sin valor real."
+    },
+    {
+      "id": "eth-base-sepolia",
+      "asset_id": "eth",
+      "network_id": "base-sepolia",
+      "identifier": "native",
+      "decimals": 18,
+      "state": "testing",
+      "notes": "ETH de prueba para comisiones."
+    },
+    {
+      "id": "usdc-polygon-mainnet",
+      "asset_id": "usdc",
+      "network_id": "polygon-mainnet",
+      "identifier": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+      "decimals": 6,
+      "state": "draft",
+      "notes": "Contrato oficial revisado; conector de Feria pendiente."
+    },
+    {
+      "id": "usdc-arbitrum-mainnet",
+      "asset_id": "usdc",
+      "network_id": "arbitrum-mainnet",
+      "identifier": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+      "decimals": 6,
+      "state": "draft",
+      "notes": "Contrato oficial revisado; conector de Feria pendiente."
+    },
+    {
+      "id": "usdt-ethereum-mainnet",
+      "asset_id": "usdt",
+      "network_id": "ethereum-mainnet",
+      "identifier": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "decimals": 6,
+      "state": "enabled",
+      "notes": "USDT real ERC-20 en Ethereum Mainnet. Clientes: de 0.00001 a 2,000 USDT. Billetera Ethereum individual y ETH para comisiones; token ID verificado por contrato en Circle."
+    },
+    {
+      "id": "eth-ethereum-mainnet",
+      "asset_id": "eth",
+      "network_id": "ethereum-mainnet",
+      "identifier": "native",
+      "decimals": 18,
+      "state": "enabled",
+      "notes": "ETH en Ethereum Mainnet para comisiones. Consulta y recepción; envío de ETH no implementado."
+    },
+    {
+      "id": "usdc-ethereum-mainnet",
+      "asset_id": "usdc",
+      "network_id": "ethereum-mainnet",
+      "identifier": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "decimals": 6,
+      "state": "draft",
+      "notes": "Contrato oficial revisado; conector de Feria pendiente."
+    },
+    {
+      "id": "usdc-solana-mainnet",
+      "asset_id": "usdc",
+      "network_id": "solana-mainnet",
+      "identifier": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "decimals": 6,
+      "state": "draft",
+      "notes": "Mint oficial revisado. Pendiente integrar transferencias y cuentas ATA."
+    },
+    {
+      "id": "btc-bitcoin-mainnet",
+      "asset_id": "btc",
+      "network_id": "bitcoin-mainnet",
+      "identifier": "native",
+      "decimals": 8,
+      "state": "draft",
+      "notes": "Bitcoin nativo en Mainnet. Conexión de la billetera pendiente; depósitos y envíos todavía no disponibles. Las comisiones se pagan en BTC."
+    },
+    {
+      "id": "usdc-polygon-amoy",
+      "asset_id": "usdc",
+      "network_id": "polygon-amoy",
+      "identifier": "0x41e94eb019c0762f9bfcf9fb1e58725bfb0e7582",
+      "decimals": 6,
+      "state": "testing",
+      "notes": "Laboratorio multired. USDC sin valor real; comisión en POL de prueba."
+    },
+    {
+      "id": "pol-polygon-amoy",
+      "asset_id": "pol",
+      "network_id": "polygon-amoy",
+      "identifier": "native",
+      "decimals": 18,
+      "state": "testing",
+      "notes": "POL de prueba para comisiones. Recepción y consulta."
+    },
+    {
+      "id": "usdc-arbitrum-sepolia",
+      "asset_id": "usdc",
+      "network_id": "arbitrum-sepolia",
+      "identifier": "0x75faf114eafb1bdbe2f0316df893fd58ce46aa4d",
+      "decimals": 6,
+      "state": "testing",
+      "notes": "Laboratorio multired. USDC sin valor real; comisión en ETH de prueba."
+    },
+    {
+      "id": "eth-arbitrum-sepolia",
+      "asset_id": "eth",
+      "network_id": "arbitrum-sepolia",
+      "identifier": "native",
+      "decimals": 18,
+      "state": "testing",
+      "notes": "ETH de prueba para comisiones. Recepción y consulta."
+    }
+  ]
+}
