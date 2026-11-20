@@ -33,6 +33,7 @@ class SecurityController extends Controller
             $account->session_version++;
             $account->remember_token = Str::random(60);
             $account->save();
+            $account->tokens()->delete();
             DB::table('feria_sessions')->where('user_id', $account->id)->delete();
 
             return $account;

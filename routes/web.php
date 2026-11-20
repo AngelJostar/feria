@@ -15,6 +15,7 @@ use App\Http\Controllers\OperationalSecurityController;
 use App\Http\Controllers\SecurityController;
 use App\Http\Controllers\TreasuryWalletController;
 use App\Http\Controllers\TestnetWalletController;
+use App\Http\Controllers\TestnetConfigurationController;
 use App\Http\Controllers\WalletController;
 use App\Http\Middleware\RequireAdministrator;
 use Illuminate\Http\Request;
@@ -43,6 +44,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/api/merchant', [BusinessController::class, 'store'])->middleware('throttle:30,1')->name('business.store');
     Route::get('/pagar/{id}', [BusinessController::class, 'checkout'])->whereUuid('id')->name('checkout');
     Route::middleware(RequireAdministrator::class)->group(function () {
+        Route::get('/administracion/testnet', [TestnetConfigurationController::class, 'index'])->name('admin.testnet');
+        Route::post('/administracion/testnet', [TestnetConfigurationController::class, 'store'])->middleware('throttle:5,1')->name('admin.testnet.store');
+        Route::post('/administracion/testnet/comprobar', [TestnetConfigurationController::class, 'check'])->middleware('throttle:10,1')->name('admin.testnet.check');
         Route::get('/administracion/multired', [MultiredController::class, 'index'])->name('admin.multired');
         Route::get('/mainnet/pruebas', [MainnetTransferController::class, 'index'])->name('admin.mainnet-transfers');
         Route::post('/mainnet/pruebas', [MainnetTransferController::class, 'store'])->middleware('throttle:10,1')->name('admin.mainnet-transfers.store');
