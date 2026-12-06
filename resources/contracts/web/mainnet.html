@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MX$ · Base Mainnet · Feria</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="/mainnet.css">
+    <script type="module" src="/mainnet-ui.mjs"></script>
+</head>
+<body>
+    <main data-mainnet-page>
+        <header><span class="brand">feria<span aria-hidden="true">●</span></span><span class="badge mainnet-badge">Base Mainnet · 8453</span></header>
+        <a class="back-link" href="http://127.0.0.1:8000/administracion/mx-dollar"><span aria-hidden="true">←</span> Volver a Administración</a>
+        <h1>MX$ en Base</h1>
+        <p class="intro">Emisión inicial: 1,000 MX$ a tesorería.</p>
+
+        <section class="token-card" aria-label="Suministro de MX$ en Mainnet">
+            <span>Suministro total</span>
+            <strong><span id="supply">—</span> <small>MX$</small></strong>
+            <p>Sin máximo fijo · 6 decimales</p>
+        </section>
+
+        <section class="panel" aria-labelledby="treasuryHeading">
+            <div class="section-heading"><h2 id="treasuryHeading">Tesorería</h2><span id="connectionStatus" class="muted" role="status" aria-live="polite">Preparando…</span></div>
+            <p id="treasuryAddress" class="address">0x51b2F492dd67862b6A206e71c0B787FeeA4cb933</p>
+            <dl class="balance-details">
+                <div><dt>Saldo MX$</dt><dd id="treasuryBalance">—</dd></div>
+                <div><dt>ETH real para comisiones</dt><dd id="ethBalance">—</dd></div>
+            </dl>
+            <button id="connect" disabled>Conectar MetaMask</button>
+            <div class="compact-actions">
+                <button id="switchNetwork" hidden>Usar Base Mainnet</button>
+                <button id="refresh" disabled>Actualizar</button>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="deployHeading">
+            <div class="section-heading"><h2 id="deployHeading"><span class="step-number">1</span> Crear contrato</h2><span id="deployStatus" class="step-status">Pendiente</span></div>
+            <p class="muted">El contrato se crea con 0 MX$.</p>
+            <button id="reviewDeploy" class="primary" disabled>Revisar despliegue</button>
+        </section>
+        <section class="panel" aria-labelledby="grantHeading">
+            <div class="section-heading"><h2 id="grantHeading"><span class="step-number">2</span> Habilitar emisión</h2><span id="grantStatus" class="step-status">Pendiente</span></div>
+            <p class="muted">Autoriza a tesorería a emitir MX$.</p>
+            <button id="reviewGrant" class="primary" disabled>Revisar permiso</button>
+        </section>
+        <section class="panel" aria-labelledby="mintHeading">
+            <div class="section-heading"><h2 id="mintHeading"><span class="step-number">3</span> Emitir 1,000 MX$</h2><span id="mintStatus" class="step-status">Pendiente</span></div>
+            <p class="muted">Los 1,000 MX$ iniciales se depositan en tesorería. Las futuras emisiones no tienen un máximo fijo.</p>
+            <button id="reviewMint" class="primary" disabled>Revisar emisión de 1,000 MX$</button>
+        </section>
+
+        <section id="contractPanel" class="panel" hidden>
+            <h2>Contrato Mainnet</h2>
+            <p id="contractAddress" class="address"></p>
+            <p><a id="contractExplorer" target="_blank" rel="noopener noreferrer">Ver contrato ↗</a></p>
+        </section>
+        <section id="operationPanel" class="panel" hidden aria-live="polite">
+            <h2 id="operationTitle">Operación pendiente</h2>
+            <p id="operationDescription"></p>
+            <p id="transactionLink" hidden><a id="transactionExplorer" target="_blank" rel="noopener noreferrer">Ver transacción ↗</a></p>
+            <button id="check" hidden>Comprobar confirmación</button>
+            <details id="recovery" hidden>
+                <summary>Recuperar operación</summary>
+                <label for="recoveryHash">Hash de la transacción en MetaMask</label>
+                <input id="recoveryHash" placeholder="0x…" autocomplete="off" spellcheck="false">
+                <button id="recover">Verificar transacción</button>
+            </details>
+        </section>
+        <footer>Base Mainnet utiliza ETH real para las comisiones. MX$ tiene precio variable, sin respaldo 1 a 1 ni canje garantizado por pesos.</footer>
+    </main>
+
+    <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+        <h2 id="reviewTitle">Revisa la operación</h2>
+        <dl>
+            <dt>Red</dt><dd>Base Mainnet · 8453</dd>
+            <dt>Operación</dt><dd id="reviewOperation"></dd>
+            <dt>Cuenta administradora y tesorería</dt><dd id="reviewTreasury" class="address"></dd>
+            <dt>Contrato MX$</dt><dd id="reviewContract" class="address"></dd>
+            <dt>Emisión en este paso</dt><dd id="reviewAmount"></dd>
+            <dt>Límite de suministro</dt><dd>Sin máximo fijo</dd>
+        </dl>
+        <p id="reviewDescription"></p>
+        <p id="reviewFunding" class="funding-message" hidden>Necesitas ETH en Base para continuar.</p>
+        <p class="muted">MetaMask mostrará la comisión final en ETH real antes de firmar.</p>
+        <button id="confirm" class="primary" disabled>Continuar en MetaMask</button>
+        <button id="cancelReview">Volver</button>
+    </dialog>
+    <dialog id="messageDialog" aria-labelledby="messageTitle">
+        <h2 id="messageTitle">Aviso</h2>
+        <p id="messageText"></p>
+        <button id="closeMessage">Cerrar</button>
+    </dialog>
+</body>
+</html>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\CircleProvisioning;
 use App\Services\MainnetTransfers;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,13 +30,13 @@ class MainnetTransferController extends Controller
         return view('admin.reservations', compact('rows'));
     }
 
-    public function store(Request $request, MainnetTransfers $transfers): RedirectResponse
+    public function store(Request $request, MainnetTransfers $transfers): RedirectResponse|JsonResponse
     {
         $action = $request->validate(['action' => ['required', Rule::in(['balance', 'prepare', 'submit', 'refresh', 'discard'])]])['action'];
         if ($action === 'balance') {
             $transfers->refreshBalance();
 
-            return back()->with('notice', 'Saldo USDC y ETH actualizado desde Circle.');
+            return $this->respond($request, 'Saldo USDC y ETH actualizado desde Circle.');
         }
         if ($action === 'prepare') {
             $data = $request->validate([
@@ -44,7 +45,7 @@ class MainnetTransferController extends Controller
             ]);
             $transfers->prepare($data);
 
-            return back()->with('notice', 'Borrador preparado. Todavía no se enviaron fondos.');
+            return $this->respond($request, 'Borrador preparado. Todavía no se enviaron fondos.');
         }
         if ($action === 'submit') {
             $data = $request->validate([
@@ -54,16 +55,21 @@ class MainnetTransferController extends Controller
             ]);
             $transfers->submit($data);
 
-            return back()->with('notice', 'Solicitud enviada una sola vez. Actualiza el resultado hasta obtener confirmación final.');
+            return $this->respond($request, 'Solicitud enviada una sola vez. Actualiza el resultado hasta obtener confirmación final.');
         }
         $id = $request->validate(['id' => ['required', 'uuid']])['id'];
         if ($action === 'refresh') {
             $transfers->refresh($id);
 
-            return back()->with('notice', 'Estado consultado sin repetir el envío.');
+            return $this->respond($request, 'Estado consultado sin repetir el envío.');
         }
         $transfers->discard($id);
 
-        return back()->with('notice', 'Borrador descartado y reserva liberada.');
+        return $this->respond($request, 'Borrador descartado y reserva liberada.');
+    }
+
+    private function respond(Request $request, string $notice): RedirectResponse|JsonResponse
+    {
+        return $request->expectsJson() ? response()->json(compact('notice')) : back()->with('notice', $notice);
     }
 }

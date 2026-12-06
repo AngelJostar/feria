@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 class FeeQuotes
@@ -14,6 +15,10 @@ class FeeQuotes
         $network = $this->wallets->network($data['network']);
         $amount = $this->amount($data['amount']);
         $destination = strtolower($data['destination']);
+        $existing = $this->existingQuote($data['id'], $accountId, $data['network'], $destination, $amount);
+        if ($existing) {
+            return $existing;
+        }
         abort_if($destination === $network['contract'] || preg_match('/^0x0{40}$/', $destination), 422, 'La dirección de destino no es válida.');
         $wallet = $this->wallets->verify($accountId, $data['network']);
         abort_if(strtolower($wallet->address) === $destination, 422, 'El destino debe ser diferente de tu billetera.');
@@ -31,12 +36,16 @@ class FeeQuotes
         $fee = $this->eth($estimate['medium']['networkFee'] ?? null);
         $observed = now();
         $evidence = ['provider' => 'Circle', 'level' => 'MEDIUM', 'balanceCheckedAt' => (string) $balance->checked_at, 'policy' => 'INDICATIVE_V1'];
-        DB::table('feria_fee_quotes')->insert([
-            'id' => $data['id'], 'account_id' => $accountId, 'network' => $data['network'], 'wallet_id' => $wallet->wallet_id,
-            'destination' => $destination, 'amount' => $amount, 'network_fee_eth' => $fee, 'buffered_fee_eth' => $fee,
-            'state' => 'READY', 'automatic_advances' => false, 'observed_at' => $observed, 'expires_at' => $observed->copy()->addMinutes(2),
-            'evidence_json' => json_encode($evidence, JSON_THROW_ON_ERROR),
-        ]);
+        try {
+            DB::table('feria_fee_quotes')->insert([
+                'id' => $data['id'], 'account_id' => $accountId, 'network' => $data['network'], 'wallet_id' => $wallet->wallet_id,
+                'destination' => $destination, 'amount' => $amount, 'network_fee_eth' => $fee, 'buffered_fee_eth' => $fee,
+                'state' => 'READY', 'automatic_advances' => false, 'observed_at' => $observed, 'expires_at' => $observed->copy()->addMinutes(2),
+                'evidence_json' => json_encode($evidence, JSON_THROW_ON_ERROR),
+            ]);
+        } catch (UniqueConstraintViolationException $exception) {
+            return $this->existingQuote($data['id'], $accountId, $data['network'], $destination, $amount) ?? throw $exception;
+        }
 
         return DB::table('feria_fee_quotes')->where('id', $data['id'])->first();
     }
@@ -50,6 +59,16 @@ class FeeQuotes
 
             return $row;
         })->all();
+    }
+
+    private function existingQuote(string $id, string $accountId, string $network, string $destination, string $amount): ?object
+    {
+        $quote = DB::table('feria_fee_quotes')->where('id', $id)->first();
+        if ($quote) {
+            abort_unless($quote->account_id === $accountId && $quote->network === $network && $quote->destination === $destination && $this->amount((string) $quote->amount) === $amount, 409, 'La referencia corresponde a otra cotización.');
+        }
+
+        return $quote;
     }
 
     private function amount(mixed $value): string

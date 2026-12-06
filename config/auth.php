@@ -4,6 +4,8 @@ use App\Models\FeriaAccount;
 
 return [
 
+    'demo_passwords' => env('FERIA_DEMO_PASSWORDS', false),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

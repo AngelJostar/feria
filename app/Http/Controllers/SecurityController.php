@@ -3,24 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Models\FeriaAccount;
+use App\Services\AccountPasswordPolicy;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class SecurityController extends Controller
 {
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request): JsonResponse|RedirectResponse
     {
         $data = $request->validate([
             'currentPassword' => ['required', 'string', 'max:128'],
-            'newPassword' => ['required', 'string', 'min:12', 'max:128', 'different:currentPassword'],
+            'newPassword' => ['required', 'string', 'min:'.AccountPasswordPolicy::changeMinimum(), 'max:128', Rule::when(! AccountPasswordPolicy::isDemo(), ['different:currentPassword'])],
             'confirmPassword' => ['required', 'same:newPassword'],
         ], [
-            'newPassword.min' => 'Usa una contraseña nueva de 12 a 128 caracteres.',
+            'newPassword.min' => 'Usa una contraseña de '.AccountPasswordPolicy::changeMinimum().' a 128 caracteres.',
             'newPassword.different' => 'Elige una contraseña diferente de la actual.',
             'confirmPassword.same' => 'Las contraseñas nuevas no coinciden.',
         ]);
@@ -34,9 +37,13 @@ class SecurityController extends Controller
             $account->remember_token = Str::random(60);
             $account->save();
             DB::table('feria_sessions')->where('user_id', $account->id)->delete();
+            $account->tokens()->delete();
 
             return $account;
         });
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Contraseña actualizada. Entra de nuevo.']);
+        }
         Auth::login($account);
         $request->session()->regenerate();
         $request->session()->put('account_version', $account->session_version);

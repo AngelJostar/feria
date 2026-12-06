@@ -10,7 +10,7 @@
 </header>
 
 <main class="workspace mainnet-space" style="max-width:1100px">
-    <div class="heading"><div><div class="mainnet-label">MAINNET · FONDOS REALES</div><h1 x-text="data?.linked ? 'Hola, {{ addslashes(auth()->user()->name) }}' : 'Crea tu billetera individual'">Crea tu billetera individual</h1><p style="overflow-wrap:anywhere">{{ auth()->user()->username }}</p></div><span class="pill blue">Base · USDC</span></div>
+    <div class="heading"><div><div class="mainnet-label">MAINNET · FONDOS REALES</div><h1>Mi billetera</h1><p style="overflow-wrap:anywhere">{{ auth()->user()->username }}</p></div><span class="pill blue">Base · USDC</span></div>
 
     <div class="mainnet-banner">Esta billetera recibe USDC y ETH por la red Base Mainnet. Tiene su propia dirección y saldo, separados de la tesorería y de las billeteras de prueba.</div>
 
@@ -35,16 +35,8 @@
     <section class="panel panel-body" x-show="!data" x-cloak><p x-text="busy?'Cargando tu cuenta…':'No se pudo cargar tu cuenta.'"></p><button type="button" data-slot="button" class="business-primary" style="margin-top:14px" x-show="!busy" x-on:click="load()">Reintentar</button></section>
 
     <template x-if="data && !data.linked"><section class="panel">
-        <div class="panel-heading"><h2 x-text="data.onboarding==='pending'?'Completa la creación de tu billetera':'Registro en Mainnet'">Registro en Mainnet</h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7V6a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15v8a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V7"/><path d="M16 13h4"/></svg></div>
-        <div class="panel-body"><p>Al registrarte se creará una billetera administrada por Feria con Circle, vinculada a la cuenta con la que iniciaste sesión.</p>
-            <form class="mainnet-form" @submit.prevent="provision" style="margin-top:20px">
-                <p x-show="data.onboarding==='review'" role="alert">La solicitud pendiente necesita revisión en Circle. Conserva la misma referencia.</p>
-                <label for="mainnet-member-name">Nombre para tu cuenta</label><input id="mainnet-member-name" value="{{ auth()->user()->name }}" maxlength="60" required autocomplete="name" :disabled="busy || data.onboarding==='pending'">
-                <label class="mainnet-consent"><input type="checkbox" x-model="consent" required :disabled="busy || data.onboarding==='review'"><span>Quiero crear mi billetera en <strong>Base Mainnet</strong>. La creación no envía fondos.</span></label>
-                <button data-slot="button" class="business-primary" :disabled="busy || !consent || data.onboarding==='review'"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7V6a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15v8a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V7"/><path d="M16 14h.01"/></svg><span x-text="busy?'Creando y verificando…':data.onboarding==='pending'?'Reanudar la misma creación':'Crear mi billetera en Mainnet'">Crear mi billetera en Mainnet</span></button>
-                <p class="micro">Tu cuenta conserva la misma billetera al volver a entrar. Si la conexión se interrumpe, reanuda la misma creación desde aquí.</p>
-            </form>
-        </div>
+        <div class="panel-heading"><h2>Preparación automática</h2></div>
+        <div class="panel-body"><p role="status" x-text="data.onboardingMessage"></p><p class="micro">Feria prepara tus billeteras al crear tu cuenta. No necesitas crearlas ni activarlas.</p><button type="button" class="business-primary" style="margin-top:16px" @click="load()" :disabled="busy">Actualizar estado</button></div>
     </section></template>
 
     <template x-if="data?.linked"><div>

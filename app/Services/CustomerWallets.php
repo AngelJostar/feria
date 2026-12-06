@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 class CustomerWallets
@@ -26,7 +25,7 @@ class CustomerWallets
         return DB::table('customer_'.$n['table'].'_accounts')->where('account_id', $accountId)->first();
     }
 
-    public function __construct(private CircleProvisioning $circle) {}
+    public function __construct(private CircleProvisioning $circle, private CustomerWalletProvisioning $provisioning) {}
 
     private function api(string $path): array
     {
@@ -37,7 +36,7 @@ class CustomerWallets
     {
         $n = $this->network($network);
         $grant = $this->grant($accountId, $network);
-        abort_unless($grant, 409, 'Vincula la billetera propia de tu cuenta antes de continuar.');
+        abort_unless($grant, 409, 'Tu billetera todavía no está disponible. Feria se encarga de prepararla automáticamente.');
         $w = $this->api('/wallets/'.$grant->wallet_id)['wallet'] ?? null;
         abort_unless(is_array($w) && ($w['id'] ?? null) === $grant->wallet_id && ($w['blockchain'] ?? null) === $n['code'] && ($w['state'] ?? null) === 'LIVE' && ($w['custodyType'] ?? null) === 'DEVELOPER' && ($w['accountType'] ?? null) === 'EOA' && ($w['walletSetId'] ?? null) === $grant->wallet_set_id && ($w['refId'] ?? null) === $grant->ref_id && is_string($w['address'] ?? null) && preg_match('/^0x[a-fA-F0-9]{40}$/D', $w['address']) && strtolower($w['address']) === strtolower($grant->address), 502, 'La billetera no coincide con la cuenta y red registradas.');
 
@@ -93,9 +92,27 @@ class CustomerWallets
         $balance = $w ? DB::table('customer_wallet_balances')->where('account_id', $accountId)->where('network', $network)->where('wallet_id', $w->wallet_id)->first(['amount', 'eth_amount', 'checked_at']) : null;
         $history = $w ? DB::table('customer_'.$n['table'].'_history')->where('account_id', $accountId)->orderByDesc('created_at')->orderByDesc('circle_id')->limit(50)->get(['circle_id', 'asset', 'direction', 'amount', 'state', 'tx_hash', 'created_at']) : [];
 
-        $operation = DB::table('circle_wallet_operations')->where('id', 'customer:'.$accountId.':'.$network)->first(['submitted_at', 'result_json']);
-        $state = $w ? 'ready' : ($operation && $operation->submitted_at && ! $operation->result_json && CarbonImmutable::parse($operation->submitted_at)->lte(now()->subHour()) ? 'review' : ($operation ? 'pending' : 'new'));
+        $configured = $this->provisioning->configured();
+        $state = 'ready';
+        if (! $w) {
+            $state = $this->provisioning->reviewRequired($accountId, $network)
+                ? 'review'
+                : ($configured ? 'pending' : 'unavailable');
+        }
+        $message = match ($state) {
+            'pending' => 'Estamos preparando tu billetera automáticamente. No necesitas activarla.',
+            'review' => 'Estamos revisando la preparación de tu billetera. No necesitas activarla ni repetir la solicitud.',
+            'unavailable' => 'El servicio de billeteras todavía no está disponible. Feria la preparará automáticamente cuando esté listo.',
+            default => null,
+        };
+        $sendEnabled = $w && $configured && DB::table('feria_asset_networks')->where('id', $n['pair'])->where('state', 'enabled')->exists();
 
-        return ['onboarding' => $state, 'network' => $network, 'networkName' => $n['name'], 'asset' => $n['asset'], 'linked' => (bool) $w, 'wallet' => $w ? ['address' => $w->address] : null, 'balance' => $balance, 'history' => $history];
+        return [
+            'onboarding' => $state, 'onboardingMessage' => $message,
+            'capabilities' => ['receive' => (bool) $w, 'send' => $sendEnabled],
+            'network' => $network, 'networkName' => $n['name'], 'asset' => $n['asset'],
+            'linked' => (bool) $w, 'wallet' => $w ? ['address' => $w->address] : null,
+            'balance' => $balance, 'history' => $history,
+        ];
     }
 }

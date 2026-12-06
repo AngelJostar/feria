@@ -1,0 +1,19 @@
+{
+    "name": "@feria/mx-dollar-testnet",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "hardhat build",
+        "test": "hardhat test solidity --chain-type op",
+        "test:deployment": "node --test test/*.test.mjs",
+        "deploy:local-ui": "node --env-file-if-exists=../../.env scripts/serve-deployment.mjs"
+    },
+    "devDependencies": {
+        "@openzeppelin/contracts": "5.6.1",
+        "hardhat": "3.24.0"
+    },
+    "dependencies": {
+        "@base-org/account": "2.6.0"
+    }
+}

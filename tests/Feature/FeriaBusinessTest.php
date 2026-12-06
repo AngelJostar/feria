@@ -57,7 +57,7 @@ class FeriaBusinessTest extends TestCase
     public function test_customer_pages_and_empty_wallet_render(): void
     {
         $this->login();
-        $this->get('/wallet')->assertOk()->assertSee('Registro en Mainnet');
+        $this->get('/wallet')->assertOk()->assertSee('Preparación automática');
         $this->get('/negocio')->assertOk()->assertSee('TU NEGOCIO, EN FERIA');
         $this->getJson('/api/customer/wallet')->assertOk()->assertJsonPath('linked', false)->assertJsonPath('balance', null);
         $this->postJson('/api/customer/wallet', ['action' => 'balance', 'network' => 'base-mainnet'])->assertConflict();

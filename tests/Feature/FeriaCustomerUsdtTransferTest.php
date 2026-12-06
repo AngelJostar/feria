@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\FeriaAccount;
+use Database\Seeders\FeriaCatalogSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -14,6 +15,8 @@ class FeriaCustomerUsdtTransferTest extends TestCase
 
     private function ready(): array
     {
+        $this->seed(FeriaCatalogSeeder::class);
+        DB::table('feria_asset_networks')->where('id', 'usdt-ethereum-mainnet')->update(['state' => 'enabled']);
         $a = FeriaAccount::factory()->create();
         $w = (string) Str::uuid();
         $q = (string) Str::uuid();

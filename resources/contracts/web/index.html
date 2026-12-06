@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MX$ · Feria</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/app.css">
+    <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+    <main>
+        <header><span class="brand">feria<span aria-hidden="true">●</span></span><span class="badge">MX$ · Base Sepolia</span></header>
+        <a class="back-link" href="http://127.0.0.1:8000/administracion/mx-dollar"><span aria-hidden="true">←</span> Volver a Administración</a>
+        <h1 id="pageTitle">Crear MX$</h1>
+        <p id="pageIntro" class="intro">Publica el contrato de prueba desde tu billetera.</p>
+        <p><a href="/wallet.html">Conectar Coinbase Wallet →</a></p>
+        <section class="token-card" aria-label="Datos del token">
+            <span>Feria MX$ Testnet</span><strong>MX$</strong><p>6 decimales · Suministro inicial: 0</p>
+        </section>
+        <section class="panel" aria-label="Cuenta administradora">
+            <h2>Tu billetera</h2>
+            <p id="account" class="address">0x51b2F492dd67862b6A206e71c0B787FeeA4cb933</p>
+            <p id="balance" class="muted">Saldo: por consultar</p>
+            <p id="status" role="status" aria-live="polite">Conecta MetaMask para continuar.</p>
+            <button id="connect" disabled>Conectar MetaMask</button>
+            <button id="review" class="primary" disabled>Revisar despliegue</button>
+            <button id="check" hidden>Comprobar confirmación</button>
+        </section>
+        <section id="result" class="panel" hidden aria-live="polite">
+            <h2 id="resultTitle">Transacción enviada</h2>
+            <p id="contractAddress" class="address"></p>
+            <p id="deploymentBlock" class="muted"></p>
+            <p><a id="explorer" target="_blank" rel="noopener noreferrer">Ver en Basescan ↗</a></p>
+            <p id="issuanceLink" hidden><a href="/issuance.html">Continuar: emitir MX$ de prueba →</a></p>
+        </section>
+        <section id="recovery" class="panel" hidden>
+            <h2>Revisar una solicitud pendiente</h2>
+            <p>Busca la transacción de creación en la actividad de MetaMask y copia su hash.</p>
+            <label for="recoveryHash">Hash de la transacción</label>
+            <input id="recoveryHash" placeholder="0x…" autocomplete="off" spellcheck="false">
+            <button id="recover">Verificar transacción</button>
+        </section>
+        <footer>Prototipo sin valor monetario. La creación utiliza ETH de prueba.</footer>
+    </main>
+    <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+        <h2 id="reviewTitle">Revisa el despliegue</h2>
+        <dl>
+            <dt>Token</dt><dd>Feria MX$ Testnet · MX$</dd>
+            <dt>Red</dt><dd>Base Sepolia · 84532</dd>
+            <dt>Cuenta administradora</dt><dd class="address">0x51b2F492dd67862b6A206e71c0B787FeeA4cb933</dd>
+            <dt>Suministro inicial</dt><dd>0 MX$</dd>
+        </dl>
+        <p>Esta cuenta podrá autorizar la emisión y la pausa del token. Los permisos de emisión y pausa se asignarán después.</p>
+        <p class="muted">MetaMask mostrará la comisión final en ETH de prueba antes de firmar.</p>
+        <button id="deploy" class="primary">Continuar en MetaMask</button>
+        <button id="cancelReview">Volver</button>
+    </dialog>
+    <dialog id="messageDialog" aria-labelledby="messageTitle">
+        <h2 id="messageTitle">Aviso</h2>
+        <p id="messageText"></p>
+        <button id="closeMessage">Cerrar</button>
+    </dialog>
+</body>
+</html>

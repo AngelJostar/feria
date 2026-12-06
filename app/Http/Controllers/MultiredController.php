@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Services\CustomerWallets;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class MultiredController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View|JsonResponse
     {
         $networks = collect(CustomerWallets::NETWORKS)->map(function (array $definition, string $id): array {
             $pair = DB::table('feria_asset_networks')->where('id', $definition['pair'])->first(['state', 'notes']);
@@ -23,6 +25,6 @@ class MultiredController extends Controller
             return compact('id', 'definition', 'pair', 'accounts', 'withBalance', 'freshBalance', 'gas', 'policy', 'pending');
         })->values();
 
-        return view('admin.multired', compact('networks'));
+        return $request->expectsJson() ? response()->json(compact('networks')) : view('admin.multired', compact('networks'));
     }
 }

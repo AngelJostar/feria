@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MX$ · Coinbase Wallet · Feria</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="/wallet.css">
+    <script type="module" src="/wallet.mjs"></script>
+</head>
+<body>
+    <main data-wallet-page>
+        <header><span class="brand">feria<span aria-hidden="true">●</span></span><span id="networkBadge" class="badge">Red por consultar</span></header>
+        <a class="back-link" href="http://127.0.0.1:8000/administracion/mx-dollar"><span aria-hidden="true">←</span> Volver a Administración</a>
+        <h1>MX$ · Coinbase Wallet</h1>
+        <p id="walletIntro" class="intro">Tu cuenta y tu saldo de MX$.</p>
+
+        <section class="token-card" aria-label="Saldo de MX$">
+            <span>Saldo disponible</span>
+            <strong><span id="balance">—</span> <small>MX$</small></strong>
+            <p id="balanceState">Saldo por consultar</p>
+        </section>
+
+        <section class="panel" aria-labelledby="walletHeading">
+            <div class="wallet-heading"><h2 id="walletHeading">Tu billetera</h2><span id="connectionState" class="wallet-status" role="status" aria-live="polite">Preparando…</span></div>
+            <label for="walletProvider">Conectar con</label>
+            <select id="walletProvider" disabled><option value="coinbase">Coinbase Wallet · Passkey</option></select>
+            <button id="connect" class="primary" disabled>Conectar Coinbase Wallet</button>
+            <div id="accountDetails" hidden>
+                <div class="wallet-heading address-heading"><span class="muted">Dirección de tu cuenta</span><button id="copyAddress" class="compact" disabled>Copiar</button></div>
+                <p id="account" class="address"></p>
+            </div>
+            <div class="wallet-actions">
+                <button id="refresh" disabled>Actualizar saldo</button>
+                <button id="disconnect" hidden>Desconectar</button>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="tokenHeading">
+            <h2 id="tokenHeading">Datos de MX$</h2>
+            <dl class="token-details">
+                <div><dt>Red</dt><dd id="networkDetails">Por consultar</dd></div>
+                <div><dt>Símbolo</dt><dd>MX$</dd></div>
+                <div><dt>Decimales</dt><dd>6</dd></div>
+            </dl>
+            <div class="wallet-heading address-heading"><span class="muted">Contrato</span><button id="copyContract" class="compact" disabled>Copiar</button></div>
+            <p id="contract" class="address">Por consultar</p>
+            <button id="switchNetwork" hidden>Seleccionar red</button>
+            <button id="watchAsset" disabled>Agregar MX$ a mi billetera</button>
+        </section>
+        <footer id="networkDisclosure"></footer>
+    </main>
+    <dialog id="messageDialog" aria-labelledby="messageTitle">
+        <h2 id="messageTitle">Aviso</h2>
+        <p id="messageText"></p>
+        <button id="closeMessage">Cerrar</button>
+    </dialog>
+</body>
+</html>

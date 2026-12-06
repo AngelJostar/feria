@@ -2,7 +2,9 @@ import { registerBusiness } from './business.js';
 import { registerOperations } from './operations.js';
 import Alpine from 'alpinejs';
 import { registerAdministration } from './administration.js';
+import { registerMxDollarAdministration } from './mx-dollar-admin.js';
 registerAdministration(Alpine);
+registerMxDollarAdministration(Alpine);
 registerOperations(Alpine);
 registerBusiness(Alpine);
 

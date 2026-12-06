@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FeriaAccount;
+use App\Services\CustomerWalletProvisioning;
 use App\Services\CustomerWallets;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -24,24 +25,31 @@ class BusinessController extends Controller
         return view('business');
     }
 
-    public function admin(Request $request): View
+    public function admin(Request $request): View|JsonResponse
     {
-        return view('admin.businesses', ['businesses' => DB::table('merchant_profiles as p')->join('demo_accounts as a', 'a.id', '=', 'p.account_id')->leftJoin('customer_mainnet_accounts as w', 'w.account_id', '=', 'p.account_id')->where('p.owner_admin_id', $request->user()->id)->where('a.role', 'USER')->select('p.account_id', 'p.name', 'a.username', 'w.address')->orderBy('p.name')->get()]);
+        $businesses = DB::table('merchant_profiles as p')->join('demo_accounts as a', 'a.id', '=', 'p.account_id')->leftJoin('customer_mainnet_accounts as w', 'w.account_id', '=', 'p.account_id')->where('p.owner_admin_id', $request->user()->id)->where('a.role', 'USER')->select('p.account_id', 'p.name', 'a.username', 'w.address')->orderBy('p.name')->get();
+
+        return $request->expectsJson()
+            ? response()->json(['businesses' => $businesses->map(fn (object $business): array => ['id' => $business->account_id, 'name' => $business->name, 'username' => $business->username, 'address' => $business->address])])->header('Cache-Control', 'no-store, private')
+            : view('admin.businesses', compact('businesses'));
     }
 
-    public function createManaged(Request $request): RedirectResponse
+    public function createManaged(Request $request, CustomerWalletProvisioning $provisioning): RedirectResponse|JsonResponse
     {
         $data = $request->validate(['name' => ['required', 'string', 'min:2', 'max:60'], 'username' => ['required', 'string', 'regex:/^[a-z][a-z0-9_]{2,23}$/D', 'unique:demo_accounts,username']]);
         try {
-            DB::transaction(function () use ($data, $request): void {
+            DB::transaction(function () use ($data, $request, $provisioning): void {
                 $account = FeriaAccount::create(['name' => $data['name'], 'username' => $data['username'], 'password' => Str::random(64)]);
                 DB::table('merchant_profiles')->insert(['account_id' => $account->id, 'owner_admin_id' => $request->user()->id, 'name' => $data['name'], 'created_at' => now()]);
+                $provisioning->dispatchFor($account);
             });
         } catch (UniqueConstraintViolationException) {
             abort(409, 'Ese usuario ya existe. Elige otro.');
         }
 
-        return redirect()->route('admin.businesses')->with('notice', 'Cuenta de negocio creada. Usa Entrar al negocio para administrarla.');
+        return $request->expectsJson()
+            ? $this->admin($request)
+            : redirect()->route('admin.businesses')->with('notice', 'Cuenta de negocio creada. Usa Entrar al negocio para administrarla.');
     }
 
     public function enter(Request $request, string $account): RedirectResponse
@@ -151,13 +159,20 @@ class BusinessController extends Controller
         return response()->json(['order' => $this->order($order, $account)]);
     }
 
-    public function checkout(Request $request, string $id): View
+    public function checkout(Request $request, string $id): View|JsonResponse
     {
         $o = DB::table('merchant_orders')->where('id', $id)->first();
         abort_unless($o, 404);
         $p = DB::table('merchant_profiles')->where('account_id', $o->merchant_id)->first();
         abort_unless($p, 404);
 
-        return view('checkout', ['order' => $this->order($o, $request->user()->id), 'business' => $p->name]);
+        $data = ['order' => $this->order($o, $request->user()->id), 'business' => $p->name];
+        if ($request->expectsJson()) {
+            $data['order']['networkName'] = CustomerWallets::NETWORKS[$o->network]['name'];
+
+            return response()->json($data + ['paymentEnabled' => false])->header('Cache-Control', 'no-store, private');
+        }
+
+        return view('checkout', $data);
     }
 }

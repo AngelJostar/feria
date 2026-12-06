@@ -18,12 +18,14 @@ class FeriaWalletMainnetScreenParityTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'Billetera', 'Tesorería', 'Testnet', 'Cerrar sesión',
-                'MAINNET · FONDOS REALES', 'Crea tu billetera individual', 'seedy@sites.test', 'Base · USDC',
+                'MAINNET · FONDOS REALES', 'Mi billetera', 'seedy@sites.test', 'Base · USDC',
                 'Esta billetera recibe USDC y ETH por la red Base Mainnet.',
                 'Bitcoin Mainnet · BTC', 'Conexión de Bitcoin pendiente',
-                'Continuar las pruebas', 'Registro en Mainnet',
+                'Continuar las pruebas', 'Preparación automática',
             ])
             ->assertDontSee('Cotizar comisión')
+            ->assertDontSee('Crear mi billetera')
+            ->assertDontSee('mainnet-consent')
             ->assertDontSee('Enviar USDT')
             ->assertDontSee('Seguridad de mi cuenta')
             ->assertDontSee('@seedy@sites.test')

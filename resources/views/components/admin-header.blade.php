@@ -7,6 +7,7 @@
         <a href="{{ route('wallet.mainnet') }}" class="pill blue">Billetera · Mainnet</a>
         <a href="{{ route('admin.businesses') }}" class="pill blue">Negocios</a>
         <a href="{{ route('admin.catalog') }}" class="pill">Activos y redes</a>
+        <a href="{{ route('admin.mx-dollar') }}" class="pill blue" @if(request()->routeIs('admin.mx-dollar')) aria-current="page" @endif>{{ config('mx-dollar.project_symbol') }}</a>
         <a href="{{ route('admin.costs') }}" class="pill blue">Costos operativos</a>
         <a href="{{ route('admin.operational-security') }}" class="pill blue">Seguridad operativa</a>
         <a href="{{ route('admin.gas-treasuries') }}" class="pill blue">Tesorería de comisiones</a>

@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Verification preparation for the existing deployed contract; no verification request has been submitted.",
+  "chainId": 8453,
+  "network": "Base Mainnet",
+  "contractAddress": "0x467F85F4210B285F27A00F82A6d7d4f88770656D",
+  "contractName": "MXDollar",
+  "fullyQualifiedName": "project/src/MXDollar.sol:MXDollar",
+  "compilerVersion": "0.8.30+commit.73712a01",
+  "compilerVersionForExplorer": "v0.8.30+commit.73712a01",
+  "compilerBuild": "0.8.30+commit.73712a01.Emscripten.clang",
+  "compilerType": "solc",
+  "settings": {
+    "evmVersion": "cancun",
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "outputSelection": {
+      "*": {
+        "": [
+          "ast"
+        ],
+        "*": [
+          "abi",
+          "evm.bytecode.linkReferences",
+          "evm.bytecode.object",
+          "evm.bytecode.opcodes",
+          "evm.bytecode.sourceMap",
+          "evm.deployedBytecode.immutableReferences",
+          "evm.deployedBytecode.linkReferences",
+          "evm.deployedBytecode.object",
+          "evm.deployedBytecode.opcodes",
+          "evm.deployedBytecode.sourceMap",
+          "evm.methodIdentifiers"
+        ]
+      }
+    },
+    "remappings": [
+      "project/:@openzeppelin/contracts/=npm/@openzeppelin/contracts@5.6.1/"
+    ]
+  },
+  "license": "MIT",
+  "constructor": {
+    "types": [
+      "address"
+    ],
+    "values": [
+      "0x51b2F492dd67862b6A206e71c0B787FeeA4cb933"
+    ],
+    "encodedArgumentsWithout0x": "00000000000000000000000051b2f492dd67862b6a206e71c0b787feea4cb933"
+  },
+  "creationTransactionHash": "0x1a471120c935720e7ca3b6f7308d110bf80fc1c99e8533e00d1367f7119bfb6e",
+  "deploymentBlock": 65999109,
+  "sourceBuildInfo": "resources/contracts/artifacts/build-info/solc-0_8_30-de5ebf7dc4ccfd14da0fe60084f009299ab9bffc.json",
+  "sourceArtifact": "resources/contracts/artifacts/src/MXDollar.sol/MXDollar.json",
+  "files": {
+    "standardJsonInput": "mx-dollar-mainnet.standard-input.json",
+    "constructorArguments": "mx-dollar-mainnet.constructor-arguments.txt"
+  },
+  "checks": {
+    "checkedAt": "2026-12-05T23:09:40.681Z",
+    "rpcEndpoint": "https://mainnet.base.org",
+    "observedBlock": 66609018,
+    "recompiledOffline": true,
+    "recompiledCreationMatchesArtifact": true,
+    "recompiledRuntimeMatchesArtifact": true,
+    "recompiledAbiMatchesArtifact": true,
+    "onchainRuntimeMatchesArtifact": true,
+    "onchainCreationInputMatchesBytecodeAndConstructor": true,
+    "creationReceiptSuccessful": true,
+    "creationContractMatches": true,
+    "creationSenderMatchesAdmin": true,
+    "creationBlockMatches": true
+  },
+  "sha256": {
+    "standardJsonInputFile": "9f5ef07f280542744611ddd552b9b25128b8b2a242459cb47dd0802c0ebce988",
+    "buildInfoFile": "de04279f2e0760c47180494e4c9b861bc29241cec8395d1311df109a7041c95e",
+    "compilerFile": "81475c98b6d2094a821fd9d7b6278556d8095ccc23e0b8a1029b1c08a89cd4b2",
+    "creationBytecode": "c41d326ba40636fde18ed10c2ac8a503e9966b7e742918a4ab3055a0e529ddae",
+    "runtimeBytecode": "777ccd959695833793e6d15490ccda1f11912674b70659f030da8aee4dce5e56",
+    "creationInput": "80944369ad15a46c7d1fe09650640eefdcdc4c86792bda3f0ed3ccf98d19ad7d"
+  },
+  "status": {
+    "publicSourceVerification": "Not submitted by this preparation",
+    "tokenListingOrWalletIndexing": "No guarantee; separate from source verification"
+  }
+}

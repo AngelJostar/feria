@@ -1,0 +1,38 @@
+:root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #491553; background: #faf7ee; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 640px; margin: 0 auto; padding: 38px 24px; }
+header { margin-bottom: 42px; }
+.brand { font-size: 32px; font-weight: 800; letter-spacing: -1.5px; }
+.brand span { color: #ff542d; font-size: 23px; margin-left: 3px; }
+.badge { float: right; margin-top: 10px; font-size: 12px; color: #795083; }
+.back-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; margin-bottom: 24px; border-radius: 999px; background: #eeddf8; color: #491553; font-size: 14px; font-weight: 650; text-decoration: none; }
+.back-link:hover { background: #e5cff2; }
+h1 { margin: 0 0 10px; font-size: 38px; letter-spacing: -1px; }
+h2 { margin: 0 0 16px; font-size: 20px; }
+p { line-height: 1.55; }
+.intro { margin: 0 0 26px; color: #795083; }
+.token-card { background: #491553; border-radius: 24px; color: #faf7ee; padding: 28px; margin-bottom: 18px; }
+.token-card > span { color: #eeddf8; font-size: 14px; }
+.token-card strong { display: block; margin: 14px 0; font-size: 44px; letter-spacing: -1px; overflow-wrap: anywhere; }
+.token-card p { margin: 0; color: #eeddf8; font-size: 14px; }
+.panel { padding: 24px; margin-bottom: 18px; background: #fffdf9; border: 1px solid #e5d6eb; border-radius: 22px; }
+.address { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.muted { color: #795083; font-size: 14px; }
+#status { font-size: 14px; margin: 20px 0; }
+button { display: block; width: 100%; min-height: 46px; padding: 12px 18px; margin-top: 12px; background: #eeddf8; color: #491553; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+button.primary { background: #ff542d; color: #301037; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:not(:disabled):hover { filter: brightness(.97); }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #a46ac2; outline-offset: 3px; }
+button[hidden], section[hidden] { display: none; }
+footer { font-size: 12px; color: #795083; text-align: center; padding: 10px; }
+a { color: #491553; }
+dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100% - 48px); overflow: auto; padding: 28px; border: 0; border-radius: 24px; background: #faf7ee; color: #491553; }
+dialog::backdrop { background: rgb(30 17 34 / 48%); }
+dialog p { font-size: 14px; }
+dt { font-size: 12px; color: #795083; margin: 16px 0 4px; }
+dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+label { display: block; margin: 18px 0 6px; font-size: 13px; }
+input { display: block; width: 100%; min-height: 44px; padding: 10px; border: 1px solid #e5d6eb; border-radius: 12px; color: #491553; font: inherit; font-size: 13px; }
+@media (max-width: 420px) { main { padding: 24px 16px; } .badge { float: none; display: block; margin-top: 8px; } header { margin-bottom: 28px; } h1 { font-size: 32px; } }

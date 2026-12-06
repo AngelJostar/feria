@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\CircleProvisioning;
+use App\Services\CustomerWalletProvisioning;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class AdministrationController extends Controller
         return view('admin.treasury', ['connection' => $connection, 'treasury' => $circle->status()]);
     }
 
-    public function configure(Request $request): RedirectResponse
+    public function configure(Request $request, CustomerWalletProvisioning $walletProvisioning): RedirectResponse
     {
         $data = $request->validate([
             'apiKey' => ['required', 'string', 'max:1024', 'starts_with:LIVE_API_KEY:'],
@@ -37,7 +38,9 @@ class AdministrationController extends Controller
 
         });
 
-        return redirect()->route('admin')->with('notice', 'API Key verificada y credenciales guardadas. El Entity Secret se comprobará al crear el conjunto de billeteras.');
+        $walletProvisioning->dispatchMissing();
+
+        return redirect()->route('admin')->with('notice', 'API Key verificada y credenciales guardadas. La preparación automática de las billeteras de clientes está en curso; el Entity Secret se comprobará durante la creación.');
     }
 
     public function check(): RedirectResponse

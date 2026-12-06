@@ -1,0 +1,20 @@
+main { max-width: 680px; }
+h1 { font-size: clamp(26px, 6vw, 36px); }
+[hidden] { display: none !important; }
+.token-card strong { font-size: clamp(32px, 8vw, 48px); }
+.token-card small { font-size: 18px; font-weight: 500; letter-spacing: 0; }
+.wallet-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.wallet-heading h2 { margin: 0; }
+.wallet-status { color: #795083; font-size: 12px; text-align: right; }
+select { width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid #e5d6eb; border-radius: 14px; background: #faf7ee; color: #491553; font: inherit; font-size: 14px; }
+select:focus-visible { outline: 3px solid #a46ac2; outline-offset: 3px; }
+select:disabled { opacity: .6; }
+.wallet-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.wallet-actions button { flex: 1; min-width: 145px; }
+.address-heading { margin-top: 18px; }
+button.compact { width: auto; min-height: 40px; margin: 0; padding: 8px 14px; font-size: 12px; }
+.address { margin: 10px 0 0; line-height: 1.6; }
+.token-details { display: flex; flex-wrap: wrap; gap: 18px 30px; margin: 0; }
+.token-details dt { margin: 0 0 5px; color: #795083; }
+.token-details dd { margin: 0; font-size: 14px; }
+@media (max-width: 420px) { .panel { padding: 20px; } .wallet-heading { gap: 10px; } .wallet-heading h2 { font-size: 18px; } }

@@ -24,10 +24,9 @@ export function registerBusiness(Alpine){
   async cancel(){if(this.busy)return;this.busy=true;this.error='';try{this.data=await api('/api/merchant',{action:'cancel',id:this.selected.id});this.selected=this.data.orders.find(o=>o.id===this.selected.id);this.notice='Cobro cancelado.';}catch(e){this.error=e.message;}finally{this.busy=false;}}
  }));
  Alpine.data('feriaWallet',()=>({
-  data:null,network:'base-mainnet',busy:false,error:'',notice:'',generation:0,date,consent:false,
+  data:null,network:'base-mainnet',busy:false,error:'',notice:'',generation:0,date,
   async init(){await this.load();},
   async load(){const g=++this.generation;this.busy=true;this.error='';this.notice='';this.data=null;try{const d=await api('/api/customer/wallet?network='+this.network);if(g===this.generation)this.data=d;}catch(e){if(g===this.generation)this.error=e.message;}finally{if(g===this.generation)this.busy=false;}},
-  async provision(){if(this.busy||!this.consent)return;this.busy=true;this.error='';this.notice='';try{this.data=await api('/api/customer/wallet',{action:'provision',network:this.network,confirmedMainnet:true});this.notice='Tu billetera está creada y verificada.';}catch(e){this.error=e.message;try{this.data=await api('/api/customer/wallet?network='+this.network);}catch{}}finally{this.busy=false;}},
   async refreshBalance(){if(this.busy)return;const g=this.generation;this.busy=true;this.error='';this.notice='';try{const d=await api('/api/customer/wallet',{action:'balance',network:this.network});if(g===this.generation){this.data=d;this.notice='Billetera verificada y lectura de saldo actualizada.';}}catch(e){if(g===this.generation)this.error=e.message;}finally{if(g===this.generation)this.busy=false;}},
   async copy(){try{await navigator.clipboard.writeText(this.data.wallet.address);this.notice='Dirección copiada.';}catch{this.error='Selecciona la dirección completa para copiarla.';}}
  }));

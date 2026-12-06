@@ -10,18 +10,21 @@ use App\Http\Controllers\GasTreasuryController;
 use App\Http\Controllers\LabController;
 use App\Http\Controllers\MainnetTransferController;
 use App\Http\Controllers\MultiredController;
+use App\Http\Controllers\MxDollarAdministrationController;
 use App\Http\Controllers\OperatingCostController;
 use App\Http\Controllers\OperationalSecurityController;
 use App\Http\Controllers\SecurityController;
-use App\Http\Controllers\TreasuryWalletController;
 use App\Http\Controllers\TestnetWalletController;
+use App\Http\Controllers\TreasuryWalletController;
 use App\Http\Controllers\WalletController;
 use App\Http\Middleware\RequireAdministrator;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\View;
 
-Route::get('/', function (Request $request) {
-    return $request->user() ? redirect($request->user()->destination()) : app(AccessController::class)->index($request);
+Route::get('/', function (Request $request): RedirectResponse|View {
+    return $request->user() ? redirect($request->user()->destination()) : view('landing');
 })->name('home');
 Route::get('/acceso', [AccessController::class, 'index'])->name('login');
 Route::post('/api/auth', [AccessController::class, 'store'])->middleware('throttle:feria-access')->name('access.store');
@@ -43,6 +46,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/api/merchant', [BusinessController::class, 'store'])->middleware('throttle:30,1')->name('business.store');
     Route::get('/pagar/{id}', [BusinessController::class, 'checkout'])->whereUuid('id')->name('checkout');
     Route::middleware(RequireAdministrator::class)->group(function () {
+        Route::get('/administracion/mxnt', fn () => redirect()->route('admin.mx-dollar'));
+        Route::get('/administracion/mx-dollar', [MxDollarAdministrationController::class, 'index'])->name('admin.mx-dollar');
+        Route::get('/api/admin/mx-dollar', [MxDollarAdministrationController::class, 'show'])->name('mx-dollar.show');
+        Route::get('/api/admin/mx-dollar/artifact', [MxDollarAdministrationController::class, 'artifact'])->name('mx-dollar.artifact');
+        Route::post('/api/admin/mx-dollar/sync', [MxDollarAdministrationController::class, 'sync'])->middleware('throttle:30,1')->name('mx-dollar.sync');
+        Route::post('/api/admin/mx-dollar/reserves', [MxDollarAdministrationController::class, 'reserve'])->middleware('throttle:20,1')->name('mx-dollar.reserve');
+        Route::post('/api/admin/mx-dollar/redemptions', [MxDollarAdministrationController::class, 'redemption'])->middleware('throttle:20,1')->name('mx-dollar.redemption');
+        Route::post('/api/admin/mx-dollar/redemptions/{id}/cancel', [MxDollarAdministrationController::class, 'cancelRedemption'])->whereUuid('id')->middleware('throttle:20,1')->name('mx-dollar.redemption.cancel');
         Route::get('/administracion/multired', [MultiredController::class, 'index'])->name('admin.multired');
         Route::get('/mainnet/pruebas', [MainnetTransferController::class, 'index'])->name('admin.mainnet-transfers');
         Route::post('/mainnet/pruebas', [MainnetTransferController::class, 'store'])->middleware('throttle:10,1')->name('admin.mainnet-transfers.store');

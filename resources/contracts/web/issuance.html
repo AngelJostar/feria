@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MX$ · Emitir · Feria</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/app.css">
+    <script type="module" src="/issuance.mjs"></script>
+</head>
+<body>
+    <main>
+        <header><span class="brand">feria<span aria-hidden="true">●</span></span><span class="badge">MX$ · Base Sepolia</span></header>
+        <a class="back-link" href="http://127.0.0.1:8000/administracion/mx-dollar"><span aria-hidden="true">←</span> Volver a Administración</a>
+        <h1>Emitir MX$</h1>
+        <p class="intro">Crea tokens de prueba en tu billetera.</p>
+        <p><a href="/">Crear o comprobar el contrato MX$ →</a></p>
+        <p><a href="/wallet.html">Conectar Coinbase Wallet →</a></p>
+        <section class="token-card" aria-label="Saldo MX$">
+            <span>Tu saldo</span><strong id="tokenBalance">—</strong><p id="supply">MX$ · Suministro por consultar</p>
+        </section>
+        <section class="panel" aria-label="Permiso de emisión">
+            <h2>1. Habilitar emisión</h2>
+            <p id="account" class="address"></p>
+            <p id="ethBalance" class="muted">ETH de prueba: por consultar</p>
+            <p id="status" role="status" aria-live="polite">Conecta MetaMask para continuar.</p>
+            <button id="connect" disabled>Conectar MetaMask</button>
+            <button id="grant" disabled>Habilitar emisión</button>
+        </section>
+        <section class="panel" aria-label="Crear tokens">
+            <h2>2. Crear MX$ de prueba</h2>
+            <label for="amount">Cantidad de MX$</label>
+            <input id="amount" inputmode="decimal" placeholder="Ej. 1000" maxlength="90" autocomplete="off" spellcheck="false" aria-describedby="amountHint" disabled>
+            <p id="amountHint" class="muted">Hasta 6 decimales, separados por punto.</p>
+            <button id="reviewMint" class="primary" disabled>Revisar emisión</button>
+        </section>
+        <section id="operation" class="panel" hidden aria-live="polite">
+            <h2 id="operationTitle">Solicitud pendiente</h2>
+            <p id="operationText"></p>
+            <p id="transactionLink" hidden><a id="explorer" target="_blank" rel="noopener noreferrer">Ver transacción ↗</a></p>
+            <button id="check" hidden>Comprobar confirmación</button>
+            <div id="recovery" hidden>
+                <p class="muted">Si la página se cerró, copia el hash de esta operación desde la actividad de MetaMask.</p>
+                <label for="recoveryHash">Hash de la transacción</label>
+                <input id="recoveryHash" placeholder="0x…" autocomplete="off" spellcheck="false">
+                <button id="recover">Verificar transacción</button>
+            </div>
+        </section>
+        <p class="muted"><a id="contractLink" target="_blank" rel="noopener noreferrer">Ver contrato MX$ ↗</a></p>
+        <footer>Tokens de prueba sin valor monetario. Las comisiones utilizan ETH de Base Sepolia.</footer>
+    </main>
+    <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+        <h2 id="reviewTitle">Revisa la operación</h2>
+        <dl>
+            <dt>Red</dt><dd>Base Sepolia · 84532</dd>
+            <dt>Contrato MX$</dt><dd id="reviewContract" class="address"></dd>
+            <dt id="reviewAccountLabel">Cuenta emisora</dt><dd id="reviewAccount" class="address"></dd>
+            <dt>Operación</dt><dd id="reviewOperation"></dd>
+        </dl>
+        <p id="reviewDescription"></p>
+        <p class="muted">MetaMask mostrará la comisión en ETH de prueba antes de confirmar.</p>
+        <p class="muted">Mantén esta página abierta mientras confirmas en MetaMask.</p>
+        <button id="send" class="primary">Continuar en MetaMask</button>
+        <button id="cancelReview">Volver</button>
+    </dialog>
+    <dialog id="messageDialog" aria-labelledby="messageTitle">
+        <h2 id="messageTitle">Aviso</h2><p id="messageText"></p><button id="closeMessage">Cerrar</button>
+    </dialog>
+</body>
+</html>

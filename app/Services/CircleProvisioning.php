@@ -152,15 +152,13 @@ class CircleProvisioning
         }
         $account = DB::table('demo_accounts')->where('id', $accountId)->first();
         abort_unless($account, 404);
-        $treasury = DB::table('circle_wallet_registry')->where('purpose', 'treasury')->first();
-        abort_unless($treasury, 409, 'Primero prepara la tesorería Mainnet desde Administración.');
-        $treasuryOperation = DB::table('circle_wallet_operations')->where('id', 'treasury')->first();
-        $verified = $this->verifyAndAssign($treasuryOperation, json_decode($treasury->wallet_json, true, 512, JSON_THROW_ON_ERROR));
+        $set = $this->operation($this->allocate('set', 'set', null, null, ['name' => 'Feria Mainnet']));
         $ref = 'feria-customer-'.$n['code'].'-'.$accountId;
-        $payload = ['walletSetId' => $verified['walletSetId'], 'blockchains' => [$n['code']], 'count' => 1, 'accountType' => 'EOA', 'metadata' => [['name' => $account->name, 'refId' => $ref]]];
+        $payload = ['walletSetId' => $set['id'], 'blockchains' => [$n['code']], 'count' => 1, 'accountType' => 'EOA', 'metadata' => [['name' => $account->name, 'refId' => $ref]]];
         $operation = $this->allocate('customer:'.$accountId.':'.$network, 'customer', $network, $accountId, $payload);
         $expected = $this->operation($operation);
-        abort_unless($expected['id'] !== $verified['id'] && $expected['address'] !== $verified['address'], 502, 'La billetera individual no puede usar la tesorería.');
+        $treasury = DB::table('circle_wallet_registry')->where('purpose', 'treasury')->first();
+        abort_if($treasury && ($expected['id'] === $treasury->wallet_id || $expected['address'] === strtolower($treasury->address)), 502, 'La billetera individual no puede usar la tesorería.');
         $this->verifyAndAssign($operation, $expected);
     }
 
@@ -212,13 +210,13 @@ class CircleProvisioning
         abort_unless($config, 409, 'Primero configura Mainnet.');
         $credentials = json_decode(Crypt::decryptString($config->encrypted), true, 512, JSON_THROW_ON_ERROR);
 
-        return $this->request($path, $payload + ['idempotencyKey' => $requestId, 'entitySecretCiphertext' => $this->cipher->encrypt($credentials['entitySecret'],$pub)]);
+        return $this->request($path, $payload + ['idempotencyKey' => $requestId, 'entitySecretCiphertext' => $this->cipher->encrypt($credentials['entitySecret'], $pub)]);
     }
 
     public function status(): array
     {
-        $wallet = DB::table('circle_wallet_registry')->where('purpose','treasury')->first();
-        $pending = DB::table('circle_wallet_operations')->whereIn('id',['set', 'treasury'])->whereNull('result_json')->get(['id', 'request_id', 'submitted_at']);
+        $wallet = DB::table('circle_wallet_registry')->where('purpose', 'treasury')->first();
+        $pending = DB::table('circle_wallet_operations')->whereIn('id', ['set', 'treasury'])->whereNull('result_json')->get(['id', 'request_id', 'submitted_at']);
 
         return ['wallet' => $wallet ? ['address' => $wallet->address, 'verifiedAt' => $wallet->verified_at] : null, 'pending' => $pending, 'started' => DB::table('circle_wallet_operations')->exists(), 'balance' => $wallet && $wallet->balance_at ? ['amount' => $wallet->amount, 'eth' => $wallet->eth_amount, 'checkedAt' => $wallet->balance_at] : null];
     }

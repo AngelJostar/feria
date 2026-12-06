@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\CircleProvisioning;
 use App\Services\CustomerWallets;
 use App\Services\GasTreasuries;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,12 +14,14 @@ use Illuminate\View\View;
 
 class GasTreasuryController extends Controller
 {
-    public function index(GasTreasuries $treasuries, CircleProvisioning $circle): View
+    public function index(Request $request, GasTreasuries $treasuries, CircleProvisioning $circle): View|JsonResponse
     {
-        return view('admin.gas-treasuries', ['treasuries' => $treasuries->all($circle)]);
+        $data = ['treasuries' => $treasuries->all($circle)];
+
+        return $request->expectsJson() ? response()->json($data) : view('admin.gas-treasuries', $data);
     }
 
-    public function store(Request $request, GasTreasuries $treasuries, CircleProvisioning $circle, CustomerWallets $wallets): RedirectResponse
+    public function store(Request $request, GasTreasuries $treasuries, CircleProvisioning $circle, CustomerWallets $wallets): RedirectResponse|JsonResponse
     {
         $base = $request->validate([
             'action' => ['required', Rule::in(['setup', 'balance', 'policy'])],
@@ -33,7 +36,9 @@ class GasTreasuryController extends Controller
             ]);
             $circle->setupGasTreasury($network);
 
-            return back()->with('notice', 'Tesorería de comisiones creada y verificada en '.GasTreasuries::NETWORKS[$network]['label'].'.');
+            return $request->expectsJson()
+                ? response()->json(['treasuries' => $treasuries->all($circle)])
+                : back()->with('notice', 'Tesorería de comisiones creada y verificada en '.GasTreasuries::NETWORKS[$network]['label'].'.');
         }
         if ($base['action'] === 'balance') {
             $live = $circle->inspectGasTreasury($network);
@@ -42,7 +47,9 @@ class GasTreasuryController extends Controller
                 'amount' => $balance['eth_amount'], 'balance_at' => now(),
             ]);
 
-            return back()->with('notice', 'Dirección verificada y saldo ETH actualizado.');
+            return $request->expectsJson()
+                ? response()->json(['treasuries' => $treasuries->all($circle)])
+                : back()->with('notice', 'Dirección verificada y saldo ETH actualizado.');
         }
 
         $data = $request->validate([
@@ -53,6 +60,8 @@ class GasTreasuryController extends Controller
         ]) + $base;
         $treasuries->savePolicy($data, $request->user()->id);
 
-        return back()->with('notice', 'Límites guardados. Los adelantos automáticos continúan deshabilitados.');
+        return $request->expectsJson()
+            ? response()->json(['treasuries' => $treasuries->all($circle)])
+            : back()->with('notice', 'Límites guardados. Los adelantos automáticos continúan deshabilitados.');
     }
 }
