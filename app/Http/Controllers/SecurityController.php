@@ -42,7 +42,7 @@ class SecurityController extends Controller
             return $account;
         });
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Contraseña actualizada. Entra de nuevo.']);
+            return response()->json(['ok' => true, 'message' => 'Contraseña actualizada. Entra de nuevo.']);
         }
         Auth::login($account);
         $request->session()->regenerate();

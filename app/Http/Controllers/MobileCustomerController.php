@@ -90,7 +90,7 @@ class MobileCustomerController extends Controller
             ];
         }
 
-        return response()->json(['alerts' => $alerts])->header('Cache-Control', 'no-store, private');
+        return response()->json(['alerts' => $alerts, 'count' => count($alerts)])->header('Cache-Control', 'no-store, private');
     }
 
     public function testnet(): JsonResponse

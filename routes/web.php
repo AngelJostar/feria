@@ -14,6 +14,7 @@ use App\Http\Controllers\MxDollarAdministrationController;
 use App\Http\Controllers\OperatingCostController;
 use App\Http\Controllers\OperationalSecurityController;
 use App\Http\Controllers\SecurityController;
+use App\Http\Controllers\TestnetConfigurationController;
 use App\Http\Controllers\TestnetWalletController;
 use App\Http\Controllers\TreasuryWalletController;
 use App\Http\Controllers\WalletController;
@@ -54,6 +55,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/api/admin/mx-dollar/reserves', [MxDollarAdministrationController::class, 'reserve'])->middleware('throttle:20,1')->name('mx-dollar.reserve');
         Route::post('/api/admin/mx-dollar/redemptions', [MxDollarAdministrationController::class, 'redemption'])->middleware('throttle:20,1')->name('mx-dollar.redemption');
         Route::post('/api/admin/mx-dollar/redemptions/{id}/cancel', [MxDollarAdministrationController::class, 'cancelRedemption'])->whereUuid('id')->middleware('throttle:20,1')->name('mx-dollar.redemption.cancel');
+        Route::get('/administracion/testnet', [TestnetConfigurationController::class, 'index'])->name('admin.testnet');
+        Route::post('/administracion/testnet', [TestnetConfigurationController::class, 'store'])->middleware('throttle:5,1')->name('admin.testnet.store');
+        Route::post('/administracion/testnet/comprobar', [TestnetConfigurationController::class, 'check'])->middleware('throttle:10,1')->name('admin.testnet.check');
         Route::get('/administracion/multired', [MultiredController::class, 'index'])->name('admin.multired');
         Route::get('/mainnet/pruebas', [MainnetTransferController::class, 'index'])->name('admin.mainnet-transfers');
         Route::post('/mainnet/pruebas', [MainnetTransferController::class, 'store'])->middleware('throttle:10,1')->name('admin.mainnet-transfers.store');

@@ -17,7 +17,7 @@ class MobileAdminController extends Controller
     public function overview(Request $request, CircleProvisioning $circle): JsonResponse
     {
         return response()->json([
-            'connection' => DB::table('circle_mainnet_config')->where('id', 'mainnet')->first(['verified_at']),
+            'connection' => DB::table('circle_mainnet_config')->where('id', 'mainnet')->first(['created_at', 'verified_at']),
             'treasury' => $circle->status(),
             'counts' => [
                 'accounts' => DB::table('demo_accounts')->count(),
@@ -66,7 +66,7 @@ class MobileAdminController extends Controller
     public function treasury(CircleProvisioning $circle, MainnetTransfers $transfers): JsonResponse
     {
         return response()->json([
-            'connection' => DB::table('circle_mainnet_config')->where('id', 'mainnet')->first(['verified_at']),
+            'connection' => DB::table('circle_mainnet_config')->where('id', 'mainnet')->first(['created_at', 'verified_at']),
             'treasury' => $circle->status(),
             'transfers' => $transfers->state(),
             'reservations' => DB::table('feria_fee_reservations as r')

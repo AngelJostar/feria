@@ -9,6 +9,7 @@ use App\Http\Controllers\LabController;
 use App\Http\Controllers\MobileAccessController;
 use App\Http\Controllers\MobileAdminController;
 use App\Http\Controllers\MobileCustomerController;
+use App\Http\Controllers\MobileTestnetController;
 use App\Http\Controllers\MultiredController;
 use App\Http\Controllers\OperatingCostController;
 use App\Http\Controllers\OperationalSecurityController;
@@ -34,8 +35,8 @@ Route::prefix('mobile')->name('mobile.')->middleware(MobileApi::class)->group(fu
         Route::get('movements', [MobileCustomerController::class, 'movements'])->name('movements');
         Route::get('movements/{reference}', [MobileCustomerController::class, 'movement'])->whereUuid('reference')->name('movements.show');
         Route::get('alerts', [MobileCustomerController::class, 'alerts'])->name('alerts');
-        Route::get('testnet', [MobileCustomerController::class, 'testnet'])->name('testnet');
-        Route::post('testnet', [MobileCustomerController::class, 'testnetUpdate'])->middleware('throttle:10,1,mobile-testnet:')->name('testnet.update');
+        Route::get('testnet', [MobileTestnetController::class, 'show'])->name('testnet');
+        Route::post('testnet', [MobileTestnetController::class, 'store'])->middleware('throttle:10,1,mobile-testnet:')->name('testnet.update');
         Route::get('wallet', [WalletController::class, 'show'])->name('wallet');
         Route::post('wallet', [WalletController::class, 'update'])->middleware('throttle:10,1,mobile-wallet:')->name('wallet.update');
         Route::get('transfers', [CustomerUsdtTransferController::class, 'index'])->name('transfers');
